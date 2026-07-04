@@ -15,7 +15,7 @@ mag_OD = 276; mag_L = 340; mag_bore = 104;     // nz=9 -> 17 slices -> mag_L 340
 // ---- LINER CERAMICO Al2O3 (689 bar, RF-TRANSPARENTE) + flow bore (horizontal) ----
 flow_ID = 65; liner_wall = 9.5;         // DN65=2-9/16" API 6A; Al2O3 (FICHA: P_max>1000bar, RF-transparente)
 liner_OD = flow_ID + 2*liner_wall;      // 84 (ceramica NAO-condutora: deixa o RF passar; metal bloquearia)
-spool_L  = mag_L + 220;                 // estende p/ as flanges metalicas API 6A (axis X apos deitar)
+spool_L  = mag_L + 320;                 // +320 (rev G): flanges API 6A LIVRES das end covers t60
 roi_ID   = 30;                          // ROI homogenea r<=15mm = nucleo de medicao
 
 // ---- PILHA CONCENTRICA no anel (anel = (104-84)/2 = 10mm/lado; pilha ~8,5mm + folga) ----
@@ -35,11 +35,17 @@ flange_OD = 210; flange_t = 44; bolt_pcd = 168; bolt_d = 24; n_bolts = 8;
 can_wall = 22; can_OD = mag_OD + 8 + 2*can_wall; can_L = mag_L + 40;   // can_OD=328 (cavidade mag_OD+8=284)
 
 // ---- FRAME / skid no leito marinho ----
-fr_L = spool_L + 120;     // comprimento (ao longo de X)
-fr_W = 720;               // largura (Y) — acomoda magneto + canister eletronica ao lado
+fr_L = spool_L + 140;     // comprimento X (rev G: postes livres das flanges/tampas)
+fr_W = 1000;              // largura Y (rev G): corredor ROV NAO corta mais a viga superior (integridade)
 fr_H = 520;               // altura (Z) do mudmat ao topo
-beam = 50;                // secao das vigas
+beam = 50;                // secao das vigas horizontais
+post = 120;               // secao dos POSTES (rev H: DNV-ST-E273 — pilar >= base do padeye 110)
 mud_t = 30;               // espessura do mudmat
+// rev AB: frame ASSIMETRICO em Y — lado +Y (eletronica) FIXO; lado -Y (dummy) ESTENDIDO p/ afastar
+// a base do dummy do magneto (a de eletronica NAO se mexe).
+dummy_ext = 130;                 // extensao do frame/plate no lado -Y (dummy)
+fr_Yp = fr_W/2;                  // borda +Y (eletronica) — FIXA (500)
+fr_Yn = fr_W/2 + dummy_ext;      // borda -Y (dummy) — ESTENDIDA
 
 // ---- PLATE de base (abaixo do magneto; carrega magneto em berços + canister eletronica) ----
 plate_t   = 30;
@@ -61,23 +67,41 @@ dock_OD = elec_OD + 40;  dock_H = 60;     // 240 — receiver baseplate sob o ca
 post_D  = 50;  post_H = 150;              // guide post central (ponta conica) — alinh. grosso + mandril/trava
 pin_D   = 25;  pin_H = 95;  pin_pcd = 170;// 2 guide pins anti-rotacao (alinh. fino), entram em buchas no modulo
 stab_OD = 150; stab_t = 22;               // stab plate (placa de conexao wet-mate): macho no modulo, femea na base
-explode = 120;                            // separacao p/ VISUALIZAR o acoplamento (=0 -> assentado p/ STEP)
+/* [Visualizacao] */
+explode = 120;    // [0:10:300] separação do canister de eletrônica (0 = assentado p/ STEP)
+explode_d = 0;    // [0:10:300] separação da tampa dummy (0 = assentada p/ STEP)
+corte   = 0;      // [0:1] 1 = seção no plano XZ (vê os internos)
+foco    = "tudo"; // [tudo, modulo_fluxo, tampas, berco, eletronica, dock, conexoes, sensing, frame, dummy]
+sem_estrutura = 0; // [0:1] 1 = OCULTA o frame/skid/padeyes (vê o miolo do medidor livre)
+mostrar_roi = 0;   // [0:1] 1 = ANOTAÇÃO da região de medição (r<=15mm) — NÃO é peça física!
+/* [Hidden] */
 
 dock_top = plate_top + dock_H;            // face superior da docking base
 elec_zbase = dock_top + 120;              // canister pousa ELEVADO sobre a guia/stab (nao flange-flat)
 
-$fn = 96;
+$fn = $preview ? 32 : 96;   // preview LEVE (F5, WSLg/software-GL); render/STEP full (F6)
 
 // ----- modulo de fluxo (construido em torno do eixo Z; depois deitado p/ X) -----
 module spool_z() {
+    // rev L: conexao de CAMPO = HUB compacto + CLAMP CONNECTOR (API 17D PSL3G, gaxeta BX metal-metal,
+    // acionamento por ROV torque tool — pratica de modulo recuperavel; flange APARAFUSADA so em oficina)
     difference() {
         union() {
             cylinder(h=spool_L, d=liner_OD, center=true);
-            for (z=[-1,1]) translate([0,0,z*(spool_L/2-flange_t/2)]) cylinder(h=flange_t, d=flange_OD, center=true);
+            for (z=[-1,1]) translate([0,0,z*(spool_L/2-20)]) {
+                cylinder(h=40, d1=liner_OD+26, d2=110, center=true);                    // HUB perfil compacto
+            }
         }
         cylinder(h=spool_L+2, d=flow_ID, center=true);
-        for (z=[-1,1]) translate([0,0,z*(spool_L/2-flange_t/2)])
-            for (i=[0:n_bolts-1]) rotate([0,0,i*360/n_bolts]) translate([bolt_pcd/2,0,0]) cylinder(h=flange_t+2, d=bolt_d, center=true);
+    }
+    for (z=[-1,1]) translate([0,0,z*(spool_L/2-20)]) {
+        color("darkslategray") difference() {                                            // CLAMP (2 metades)
+            cylinder(h=52, d=176, center=true);
+            cylinder(h=56, d=136, center=true);
+            cube([220, 14, 60], center=true);                                            // fenda entre metades
+        }
+        color("orangered") translate([0, 96, 0]) rotate([-90,0,0]) difference() {        // parafuso do clamp c/
+            cylinder(h=26, d=36); translate([0,0,8]) cube([16,16,24], center=true); }    // bucket ROV (API 17H)
     }
 }
 module canister_z() {
@@ -103,7 +127,10 @@ module flow_module() {           // DEITADO: eixo de fluxo ao longo de X
         color("steelblue")          canister_z();
         color([0.93,0.93,0.88])     spool_z();        // LINER Al2O3 ceramico (RF-transparente; flanges metalicas)
         color("gold")               magnet_z();
-        color("tomato")             roi_z();
+        // rev R: NÃO há tubo interno — o sistema é FULL-BORE DN65 (o furo do liner É a tubulação,
+        // conectada ao riser de produção pelos hubs/clamps). O ROI (r<=15mm) é região VIRTUAL de
+        // medição no escoamento; opcionalmente anotada em transparência (mostrar_roi=1; fora do STEP).
+        if (mostrar_roi) %color("tomato") roi_z();
         // --- pilha concentrica no anel ---
         color([0.85,0.55,0.25])     rf_coil_z();       // RF (cobre), a~43,5mm
         color("mediumpurple")       grad_coil_z();      // gradiente (entre coil e escudo)
@@ -113,15 +140,15 @@ module flow_module() {           // DEITADO: eixo de fluxo ao longo de X
 
 // ----- PLATE de base abaixo do magneto (carrega magneto + canister eletronica) -----
 module plate() color("slategray") {
-    y0 = -mag_OD/2 - 80;                 // lado do magneto
-    y1 = elec_y + dock_OD/2 + 10;        // estende ate cobrir a docking base (+Y)
+    y1 = elec_y + dock_OD/2 + 10;        // cobre a docking base da eletronica (+Y) — FIXA
+    y0 = dummy_y - dock_OD/2 - 10;       // rev AB: estende -Y ate cobrir a base do dummy (afastada do magneto)
     translate([0, (y0+y1)/2, plate_top - plate_t/2])
         cube([spool_L, y1-y0, plate_t], center=true);
 }
 
 // ----- berços (saddles) que sobem do plate e cradlam o magneto -----
 // bases de suporte do magneto: 2 pedestais CILINDRICOS verticais; topo cortado pela carcaça (cradle = cilindro invertido); base rente ao plate (nada abaixo)
-sup_D = 200; sup_x = can_L*0.42;
+sup_D = 160; sup_x = 100;   // rev I: borda 180 < tampa 190 (berço NÃO invade mais as end covers)
 module saddles() color("darkkhaki")
     for (sx=[-1,1]) translate([sx*sup_x, 0, 0])
         difference() {
@@ -131,12 +158,14 @@ module saddles() color("darkkhaki")
 
 // ----- frame / skid no leito marinho -----
 module frame() color("dimgray") {
-    translate([0,0,-fr_H/2]) cube([fr_L, fr_W, mud_t], center=true);                                  // mudmat
-    for (sx=[-1,1], sy=[-1,1]) translate([sx*(fr_L/2-beam/2), sy*(fr_W/2-beam/2), 0]) cube([beam,beam,fr_H], center=true); // postes
-    for (sy=[-1,1], sz=[-1,1]) translate([0, sy*(fr_W/2-beam/2), sz*(fr_H/2-beam/2)]) cube([fr_L,beam,beam], center=true); // vigas long.
-    for (sx=[-1,1]) translate([sx*(fr_L/2-beam/2),0,fr_H/2-beam/2]) cube([beam,fr_W,beam], center=true);                   // vigas transv. topo
-    for (sx=[-1,1]) translate([sx*(fr_L/2-40),fr_W/2-30,-fr_H/2+mud_t/2+40]) cube([40,80,60], center=true);                // anodos
-    for (sx=[-1,1]) translate([sx*(fr_L/2-beam),0,fr_H/2]) rotate([90,0,0]) cylinder(h=fr_W*0.5,d=24,center=true);         // icamento ROV
+    yc = (fr_Yp - fr_Yn)/2;   // centro Y do frame (deslocado p/ -Y por causa da extensao do dummy)
+    wY = fr_Yp + fr_Yn;       // largura Y total (assimetrica)
+    translate([0,yc,-fr_H/2]) cube([fr_L, wY, mud_t], center=true);                                   // mudmat
+    for (sx=[-1,1], py=[fr_Yp-post/2, -(fr_Yn-post/2)]) translate([sx*(fr_L/2-post/2), py, 0]) cube([post,post,fr_H], center=true); // POSTES SHS120 (rev H)
+    for (py=[fr_Yp-beam/2, -(fr_Yn-beam/2)], sz=[-1,1]) translate([0, py, sz*(fr_H/2-beam/2)]) cube([fr_L,beam,beam], center=true); // vigas long.
+    for (sx=[-1,1]) translate([sx*(fr_L/2-beam/2),yc,fr_H/2-beam/2]) cube([beam,wY,beam], center=true);                    // vigas transv. topo
+    for (sx=[-1,1]) translate([sx*(fr_L/2-40),fr_Yp-30,-fr_H/2+mud_t/2+40]) cube([40,80,60], center=true);                 // anodos (+Y)
+    for (sx=[-1,1]) translate([sx*(fr_L/2-beam),yc,fr_H/2]) rotate([90,0,0]) cylinder(h=wY*0.5,d=24,center=true);          // icamento ROV
 }
 
 // ----- canister de eletronica EM PÉ, base no PLATE, ao lado do magneto; recuperavel por ROV -----
@@ -195,19 +224,233 @@ module connections() {
             cube([100, yb1-yb0, chase_top-plate_top], center=true);
         rotate([0,90,0]) cylinder(h=130, d=can_OD+0.5, center=true);   // SADDLE = OD da carcaça do magneto (contorno colado)
     }
-    // feedthrough da harness p/ o magneto — DENTRO do contorno do saddle (NAO exposto ao externo)
-    color("royalblue") translate([0, 30, -165]) cylinder(h=30, d=34, center=true);
     color("navy")      translate([0, elec_y, plate_top - 20]) rotate([0,90,0]) cylinder(h=fr_L*0.8, d=22, center=true); // flying lead -> SCM/topside (sai da docking base)
 }
 
+// ----- PASSAGENS DE CABO (norma): penetradores FILTRADOS 360° (canister<->magneto) + wet-mate ROV-mate (umbilical->docking) -----
+// API 17F §7.5 / ISO 13628-8 (wet-mate hibrido SIIS L2/3); penetrador FILTRADO pi/L + continuidade de blindagem 360°
+// (EMC PROJETO_RUIDO_EMC §3.4; telas aterradas em 1 ponta). RF coax NAO passa pelo wet-mate (fica magneto-side).
+module cable_passages() {
+    // (A) ROTA POR BAIXO DO SADDLE (rev F): conduítes saem da BASE do canister de eletrônica (via
+    // docking), correm rente ao plate SOB o raceway/saddle e sobem p/ 4 penetradores FILTRADOS na
+    // BARRIGA da carcaça (coax Tx | coax Rx | alim/blank LNA | grad+shim). Saddle SOLDADO à carcaça.
+    zc = plate_top + 14;                                             // cota dos conduítes (sob o saddle)
+    xoff = [-33, -11, 11, 33];
+    for (i=[0:3]) {
+        color("royalblue") translate([xoff[i], elec_y/2, zc])        // trecho horizontal (docking -> carcaça)
+            rotate([90,0,0]) cylinder(h=elec_y, d=13, center=true);
+        color("royalblue") translate([xoff[i], 0, (zc - can_OD/2)/2])  // riser até a barriga da carcaça
+            cylinder(h=can_OD/2 + zc + 1, d=13, center=true);
+        // penetrador filtrado (pi/L) c/ BOSS de reforço soldado (ASME area-replacement — ver vessel-openings)
+        color("silver")    translate([xoff[i], 0, -can_OD/2 - 4]) cylinder(h=14, d=44);   // boss/backshell 360°
+        color("steelblue") translate([xoff[i], 0, -can_OD/2 - 16]) cylinder(h=14, d=15);  // corpo do penetrador
+    }
+    // (B) PAINEL ROV EM MASTRO CURTO (rev N) — ISO 13628-8 §4.3.1 pede >=1,5 m do leito ("should"=
+    //     guideline p/ lama/thruster wash). DESVIO JUSTIFICADO: envelope de lançamento do RSV (LARS/
+    //     pendulo) veta mastro alto; mudmat firme (pre-sal carbonatico, datasheet R3); na aplicacao
+    //     final (modulo de choke da ANM) a altura e atendida pela arvore. Painel a ~0,75 m do leito.
+    //     Interfaces normatizadas: wet-mates c/ FUNIL-GUIA (§12.15/MQC), bucket torque = rotary
+    //     docking §12.9 (latch do canister), HOT STAB TIPO A §12.10 (69 MPa) c/ tampa anti-detritos,
+    //     grab bar §4.3.1 + moldura de PROTEÇÃO contra impacto do ROV.
+    mx = fr_L/2 - post/2 - 170;                  // mastro na viga do topo, ao lado do pilar +X/+Y
+    my = fr_Yp - post/2;
+    mtop = 560;                                  // mastro CURTO (rev N): painel a ~0,75 m do leito (desvio justificado)
+    // MASTRO SHS 60x5 (rev O): só vê carga de ROV (~2 kN grabber/impacto -> sigma ~32 MPa << 237);
+    // 120 era desproporcional (herança do pilar de içamento). Base c/ 2 gussets na viga do topo.
+    color("dimgray") translate([mx, my, (fr_H/2 + mtop)/2])
+        cube([60, 60, mtop - fr_H/2], center=true);
+    color("dimgray") for (sx=[-1,1]) translate([mx + sx*45, my, fr_H/2 + 40])
+        rotate([0,sx*35,0]) cube([12, 60, 110], center=true);                             // gussets
+    translate([mx, my + 30 + 10, mtop - 70]) {                                            // PAINEL (face +Y)
+        color("slategray") cube([170, 14, 120], center=true);
+        wmcol = ["gold", "gold", "deepskyblue"];
+        for (i=[0:2]) translate([(i-1)*50, 8, 28]) {
+            color("silver")   rotate([-90,0,0]) cylinder(h=14, d1=44, d2=30);             // FUNIL-guia
+            color(wmcol[i])   translate([0,14,0]) rotate([-90,0,0]) cylinder(h=24, d=18); // receptaculo
+        }
+        color("orangered") translate([-50, 10, -30]) rotate([-90,0,0]) difference() {
+            cylinder(h=24, d=42); translate([0,0,8]) cube([18,18,22], center=true); }     // bucket §12.9
+        color("mediumseagreen") translate([4, 10, -30]) rotate([-90,0,0]) {
+            cylinder(h=14, d1=36, d2=26); translate([0,0,10]) cylinder(h=12, d=22); }     // hot stab A §12.10
+        color("darkorange") translate([52, 10, -30]) rotate([-90,0,0]) cylinder(h=10, d=30); // tampa dummy do stab (estacionada)
+        color("gold") translate([0, 26, 74]) rotate([0,90,0]) cylinder(h=170, d=14, center=true);   // grab bar sup.
+        color("gold") translate([0, 26, -74]) rotate([0,90,0]) cylinder(h=170, d=14, center=true);  // grab bar inf. (§4.3.1)
+        color("dimgray") for (sx=[-1,1]) translate([sx*95, 12, 0])
+            cube([12, 36, 150], center=true);                                             // moldura anti-impacto
+        color("whitesmoke") translate([0, 8, -2]) cube([120, 4, 26], center=true);        // placa ID (camera)
+    }
+    // DUTO DE CABOS: desce o MASTRO inteiro ate o nivel do plate (fechado), depois sob o plate ao dock
+    color([0.35,0.38,0.42]) translate([mx + 30 + 14, my, (mtop - 120 + plate_top)/2])
+        cube([28, 28, mtop - 120 - plate_top], center=true);
+    cz = plate_top - 16;
+    color("navy") translate([mx, (my+elec_y)/2, cz]) rotate([90,0,0]) cylinder(h=my-elec_y, d=20, center=true);
+    color("navy") translate([mx/2, elec_y, cz]) rotate([0,90,0]) cylinder(h=mx, d=20, center=true);
+    color("navy") translate([0, elec_y, (cz+plate_top+8)/2]) cylinder(h=plate_top+8-cz, d=20, center=false);
+}
+
+// ----- BOBINA DE SENSING GRADIOMÉTRICA (figura-8) — cancelamento ATIVO de EMI -----
+// Projeto físico (sensing_coil.py + emi-couple): laço ORTOGONAL/figura-8 FORA do escudo, normal ⊥ eixo
+// Rx (X) -> k≈0,0017 (NÃO rouba NMR); banda-larga (R_amort ~2Ω/Q15); área ~28 cm²; capta a MESMA EMI
+// ambiente (ρ→1) e alimenta o CANAL DE REFERÊNCIA (cable schedule MR07) p/ subtração (−97%).
+sens_D = 60; sens_tube = 3; sens_gap = 10;   // 2 laços Ø60, tubo 3mm, gap 10mm (figura-8)
+// rev P: bobina de sensing pertence ao MÓDULO DO MEDIDOR (não ao frame!) — monta no PLATE.
+// rev Q (robustez subsea): laços ENCAPSULADOS em bloco de PU grau-marinho (potting a vácuo, sem
+// vazios -> imune a 689 bar; resiste a impacto/ROV; RF-TRANSPARENTE — aço vetado p/ antena);
+// pedestal PEEK (G10 absorve água em imersão longa); jumper MR07 = par MOLDADO em PU (prática
+// de molded harness subsea). Qualificação: teste HIPERBÁRICO no FAT (17S §8.3).
+// CABEAMENTO MR07: par blindado desce o pedestal → conduíte no plate → junta-se aos conduítes
+// sob o saddle → penetrador dedicado na barriga da carcaça (canal de referência do Rx).
+sens_x = -160;                                // no plate, livre dos berços (±100 Ø160) e das tampas (±190)
+sens_yp = -180;                               // borda -Y do plate (afastado do bore; ambiente)
+sens_zp = plate_top + 58;                     // laços a ~58 mm do plate (pedestal G10)
+module sensing_coil_g() {
+    translate([sens_x, sens_yp, sens_zp]) {
+        // 2 laços contra-enrolados no plano XY (normal Z ⊥ eixo Rx X) — dipolo líquido cancela
+        color("aqua") for (sx=[-1,1]) translate([sx*(sens_D/2+sens_gap/2),0,0])
+            difference() {
+                cylinder(h=sens_tube, d=sens_D+sens_tube, center=true);
+                cylinder(h=sens_tube+2, d=sens_D-sens_tube, center=true);
+            }
+        color("aqua") rotate([0,90,0]) cylinder(h=sens_gap+sens_tube, d=sens_tube, center=true); // crossover
+        // BLOCO DE POTTING PU (rev Q): encapsula a figura-8 (sólido, sem vazios; arestas raiadas)
+        color([0.15,0.15,0.18,0.55]) hull() for (sx=[-1,1]) translate([sx*(sens_D/2+sens_gap/2),0,0])
+            cylinder(h=sens_tube+14, d=sens_D+sens_tube+18, center=true);
+        // PEDESTAL PEEK (rev Q; dielétrico, não absorve água) parafusado ao plate
+        color("tan") translate([0, 0, (plate_top - sens_zp)/2])
+            cylinder(h=sens_zp - plate_top, d=30, center=true);
+        color("tan") translate([0, 0, plate_top - sens_zp + 4]) cylinder(h=8, d=76, center=true); // base
+    }
+    // CABEAMENTO MR07 (rev P): par blindado desce o pedestal, corre em conduíte raso SOBRE o plate
+    // até x=0/y=0 e entra no 5º penetrador (dedicado) na barriga da carcaça, junto aos demais
+    color("teal") translate([sens_x, sens_yp, (plate_top + sens_zp)/2 - 8])
+        cylinder(h=sens_zp - plate_top - 16, d=12, center=true);                    // jumper PU moldado (descida)
+    color("teal") translate([sens_x, sens_yp/2, plate_top + 6])
+        rotate([90,0,0]) cylinder(h=-sens_yp, d=12, center=true);                   // jumper PU no conduíte (-Y -> 0)
+    color("teal") translate([sens_x/2, 0, plate_top + 6])
+        rotate([0,90,0]) cylinder(h=-sens_x, d=12, center=true);                    // jumper PU no conduíte (x -> 0)
+    color("silver") translate([-80, 0, -can_OD/2 - 4]) cylinder(h=14, d=32);        // 5º penetrador MR07 (boss; x=-80: livre do boss de -33)
+    color("teal") translate([-80, 0, (plate_top + 6 - can_OD/2 - 4)/2])
+        cylinder(h=-can_OD/2 - 4 - plate_top - 6, d=8, center=true);                // riser conduíte -> 5º penetrador (rev AA: altura corrigida — antes plungava ~360mm p/ baixo do plate/frame)
+}
+
+// ----- FABRICAÇÃO/ACESSO (REVISAO_FABRICACAO_2026 §4) -----
+// END COVERS parafusadas no canister do magneto (acesso AXIAL ao cartucho de bobinas; O-ring duplo).
+// Tune/match na face -X do cartucho: remove SÓ a cover -X p/ trimar Ct/Cm (shield montado — ezyMRI p.32).
+// t=60 mm: tampa PLANA a P_proj=1034 bar (Roark engastada; vessel-openings). Alternativa: torisférica t~22.
+module end_covers() for (sx=[-1,1]) translate([sx*(can_L/2+30), 0, 0]) {
+    color("firebrick") rotate([0,90,0]) difference() {
+        cylinder(h=60, d=can_OD+24, center=true);                       // tampa flangeada t=60 (FEM/Roark)
+        cylinder(h=64, d=liner_OD+6, center=true);                      // passagem do spool
+    }
+    color("gold") for (i=[0:11]) rotate([i*30,0,0])                     // 12 parafusos M24 (represent.)
+        translate([0, 0, can_OD/2+8]) rotate([0,90,0]) cylinder(h=68, d=10, center=true);
+}
+module tune_box() color("crimson")                                      // caixa tune/match (face -X do cartucho)
+    translate([-(can_L/2+16), 0, -(liner_OD/2+22)]) cube([18, 46, 30], center=true);
+// CORDÕES DE SOLDA saddle/raceway <-> carcaça do magneto (rev F: "saddle soldado ao magneto")
+module weld_beads() color("peru") for (sx=[-1,1]) difference() {
+    translate([sx*50, 0, 0]) rotate([0,90,0]) difference() {
+        cylinder(h=7, d=can_OD+7, center=true);
+        cylinder(h=9, d=can_OD+0.5, center=true);
+    }
+    translate([0, 0, 320]) cube([700, 700, 640], center=true);          // só o arco inferior
+    translate([0, -350, 0]) cube([700, 700, 700], center=true);         // só o lado +Y (contato do raceway)
+}
+// CINTAS dos berços (fixação carcaça<->berço; parafusadas)
+module saddle_straps() color("saddlebrown") for (sx=[-1,1]) translate([sx*sup_x, 0, 0])
+    rotate([0,90,0]) difference() {
+        cylinder(h=40, d=can_OD+16, center=true);
+        cylinder(h=44, d=can_OD+2,  center=true);
+        translate([can_OD/2,0,0]) cube([can_OD, can_OD+20, 50], center=true);  // só o arco superior
+    }
+// PLACA DE MARCAÇÃO API 6A / RP 17S §5.11 (tag, RWP, T-rating, S/N, IP, direção de fluxo)
+module marking_plate() color("whitesmoke")            // presa à face interna do poste -X/-Y
+    translate([fr_L/2-beam-4, -fr_Yn+beam/2, 40]) cube([6, 180, 110], center=true);
+
+// ----- IÇAMENTO (rev G): 4 PADEYES nos cantos superiores (sling 4 pontas; ver frame-lift FEM) -----
+module lift_padeyes() color("goldenrod") for (sx=[-1,1], py=[fr_Yp-post/2, -(fr_Yn-post/2)])
+    translate([sx*(fr_L/2-post/2), py, fr_H/2+40]) difference() {
+        union() {
+            rotate([90,0,0]) cylinder(h=20, d=110, center=true);       // olhal
+            translate([0,0,-45]) cube([110, 20, 60], center=true);     // alma soldada à viga
+        }
+        rotate([90,0,0]) cylinder(h=24, d=48, center=true);            // furo da manilha
+    }
+
+// ----- BASE DO DUMMY (rev AA — feedback Marcelo): espelho da docking base da eletronica, -----
+// do OUTRO lado do magneto (-Y), na MESMA linha (x=0) e mesma cota. Receiver baseplate + guide
+// post (guia central do dummy) + guide pins + stab femea (wet-mate estacionado). Plate alargado
+// simetricamente p/ cobri-la. A tampa dummy pousa ACASALADA aqui, capeando o wet-mate.
+dummy_y = -(elec_y + dummy_ext);                // rev AB: AFASTADO do magneto (lado -Y estendido); mesma folga p/ parede que a eletronica
+module dummy_dock() {
+    color("dimgray")   translate([0, dummy_y, plate_top + dock_H/2]) cylinder(h=dock_H, d=dock_OD, center=true); // receiver baseplate
+    color("orangered") translate([0, dummy_y, dock_top]) {                                                       // guide post (guia do dummy)
+        cylinder(h=post_H*0.72, d=post_D);
+        translate([0,0,post_H*0.72]) cylinder(h=post_H*0.28, d1=post_D, d2=post_D*0.4);                          // ponta conica
+    }
+    color("yellow") for (sx=[-1,1]) translate([sx*pin_pcd/2, dummy_y, dock_top]) cylinder(h=pin_H, d1=pin_D, d2=pin_D*0.55); // guide pins
+    color("blueviolet") translate([0, dummy_y, dock_top + stab_t/2]) difference(){                              // stab femea (wet-mate estacionado)
+        cylinder(h=stab_t, d=stab_OD, center=true);
+        cylinder(h=stab_t+2, d=post_D+10, center=true);
+        for (i=[0:3]) rotate([0,0,90*i]) translate([stab_OD*0.3,0,0]) cylinder(h=stab_t+2, d=16, center=true);  // receptaculos
+    }
+}
+
+// ----- DUMMY STAB (rev AB): PROTETOR-cego ACASALADO na base do dummy (-Y), capeando o wet-mate -----
+// Suportes/coldre no pilar REMOVIDOS (feedback Marcelo). Ø AUMENTADO p/ cobrir tambem os guide pins:
+// cavidades internas vestem o wet-mate (Ø60 guide post + Ø160 stab/receptáculos) + 2 FUROS passantes
+// que recebem os guide pins (guias amarelos @ PCD 170). Alça no topo = interface ROV.
+dummy_cap_D = 230;                                                      // cobre stab central + os 2 guide pins (< docking Ø240)
+module dummy_stab() translate([0, dummy_y, dock_top + explode_d]) {
+    color("darkorange") difference() {
+        cylinder(h=330, d=dummy_cap_D);                                // CORPO protetor (maior)
+        translate([0,0,-1]) cylinder(h=46,  d=160);                    // encaixe: stab/receptáculos (folga p/ stab Ø150)
+        translate([0,0,-1]) cylinder(h=171, d=60);                     // encaixe: guide post central
+        for (sx=[-1,1]) translate([sx*pin_pcd/2, 0, -1])               // FUROS p/ os guide pins (guias amarelos)
+            cylinder(h=110, d=pin_D+7);
+    }
+    color("gold") translate([0, 0, 342]) rotate([0,90,0]) cylinder(h=110, d=16, center=true); // alça ROV
+    color("gold") for (sx=[-1,1]) translate([sx*40, 0, 332]) cylinder(h=20, d=10, center=true);
+}
+
 // ===== assembly =====
-flow_module();    // magneto+spool+pilha(RF/escudo/gradiente) DEITADO (horizontal)
-plate();          // PLATE de base abaixo do magneto
-saddles();        // berços do magneto sobre o plate
-frame();          // skid no leito marinho (mudmat+postes+vigas+anodos+icamento)
-elec_canister();  // eletronica EM PÉ, AO LADO do magneto, conexao SO pela base (recuperavel ROV)
-docking_base();   // receiver baseplate sob o canister (SCMMB)
-guide_post();     // guide post central (alinhamento grosso + mandril/trava)
-guide_pins();     // 2 guide pins (alinhamento fino / anti-rotacao)
-stab_female();    // stab plate femea (receptaculo wet-mate na base)
-connections();    // harness por BAIXO do skid + penetrador de base + flying lead
+// PARÂMETROS DE VISUALIZAÇÃO (Window -> Customizer no OpenSCAD; F5 p/ preview):
+//   explode = separa o canister de eletrônica da base (0 = assentado p/ STEP)
+//   corte   = 1 corta o conjunto no plano XZ (vê TODOS os componentes internos: pilha, magneto, liner)
+module part(g) { if ((foco == "tudo" || foco == g) && !(sem_estrutura && g == "frame")) children(); }
+
+module assembly_all() {
+    part("modulo_fluxo") flow_module();    // magneto+spool+pilha(RF/escudo/gradiente) DEITADO (horizontal)
+    part("frame") plate();          // PLATE de base abaixo do magneto
+    part("berco") saddles();        // berços do magneto sobre o plate
+    // JANELA ROV (rev F): corredor VERTICAL LIVRE p/ descida do canister (guia->pins->wet-mate);
+    // recorte Ø dock_OD+60 só ACIMA do dock (mudmat intacto); reforço = mão-francesa (doc).
+    part("frame") difference() {
+        frame();      // skid no leito marinho (mudmat+postes SHS120+vigas+anodos)
+        translate([0, elec_y, -150]) cylinder(h=1200, d=dock_OD+60);
+    }
+    part("eletronica") elec_canister();  // eletronica EM PÉ, AO LADO do magneto, conexao SO pela base (recuperavel ROV)
+    part("dock") docking_base();   // receiver baseplate sob o canister (SCMMB)
+    part("dock") guide_post();     // guide post central (alinhamento grosso + mandril/trava)
+    part("dock") guide_pins();     // 2 guide pins (alinhamento fino / anti-rotacao)
+    part("dock") stab_female();    // stab plate femea (receptaculo wet-mate na base)
+    part("conexoes") connections();    // harness por BAIXO do skid + raceway + flying lead
+    part("conexoes") cable_passages(); // conduítes sob o saddle + penetradores c/ boss + wet-mate (API 17F/ISO 13628-8)
+    part("sensing") sensing_coil_g(); // bobina de sensing gradiométrica (figura-8 ⊥ Rx) — canal ref. MR07
+    part("tampas") end_covers();     // tampas parafusadas t60 = acesso AXIAL ao cartucho de bobinas (tune/match)
+    part("tampas") tune_box();       // caixa tune/match na face -X do cartucho
+    part("berco") saddle_straps();  // cintas de fixação carcaça<->berços
+    part("dummy") dummy_dock();     // base do dummy (espelho da docking base, lado -Y do magneto)
+    part("dummy") dummy_stab();     // DUMMY STAB (estaciona ACASALADO na base do dummy — prática Teledyne ODI)
+    part("frame") marking_plate();  // placa de marcação API 6A / RP 17S §5.11
+    part("berco") weld_beads();     // cordões saddle<->carcaça (raceway SOLDADO ao magneto)
+    part("frame") lift_padeyes();   // 4 padeyes de içamento (DNV-ST-E273; frame-lift)
+}
+
+if (corte)
+    difference() {
+        assembly_all();
+        translate([0, -1300, 0]) cube([2600, 2600, 2000], center=true);  // corte no plano XZ (y<0)
+    }
+else
+    assembly_all();
