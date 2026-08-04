@@ -18,3 +18,4 @@ renders/**/*.stl
 
 # CSVs de calibracao de shim gerados
 shim_active_*.csv
+renders/

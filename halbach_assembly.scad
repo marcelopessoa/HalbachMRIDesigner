@@ -12,11 +12,24 @@
 // ---- magneto (escolhido DN65 nz9: 3 cam x 17 slices, GA 0,704T / FEM 0,725T, bore 104mm) ----
 mag_OD = 276; mag_L = 340; mag_bore = 104;     // nz=9 -> 17 slices -> mag_L 340; bore 104
 
+// ---- PREPOL (rev AC 2026-07-09): dipolo Halbach 0,704T x 0,5m SEM homogeneidade, A MONTANTE ----
+// Decisao: docs/ESTUDO_HALBACH_07T_VIABILIDADE.md par.5 + PLANO_PREPOL_SIZING_TE_2026 (F3/F4).
+// Sem RF no prepol -> SEM liner ceramico (tubo de pressao NAO-magnetico duplex) e SEM homog/shim.
+// Anel N52 potted em PU + casca fina = PRESSURE-TOLERANT (nao precisa vaso 1-atm). 41 kg imas.
+// Forca axial prepol<->magneto @ gap 50mm: ~251 N atrativa (magpylib) -> jig de montagem + batente.
+pp_ID = 90; pp_OD = 156; pp_L = 500; pp_shell = 6;  // anel (ID/OD/comprimento) + casca potted
+pp_ext = pp_L + 160;                                // extensao upstream do spool/frame (hub novo)
+fx     = -pp_ext/2;                                 // shift X do frame/plate (modulo cresceu p/ -X)
+// pp_z (posicao do anel) definido apos spool_L (OpenSCAD avalia em ordem de arquivo)
+
 // ---- LINER CERAMICO Al2O3 (689 bar, RF-TRANSPARENTE) + flow bore (horizontal) ----
 flow_ID = 65; liner_wall = 9.5;         // DN65=2-9/16" API 6A; Al2O3 (FICHA: P_max>1000bar, RF-transparente)
 liner_OD = flow_ID + 2*liner_wall;      // 84 (ceramica NAO-condutora: deixa o RF passar; metal bloquearia)
 spool_L  = mag_L + 320;                 // +320 (rev G): flanges API 6A LIVRES das end covers t60
 roi_ID   = 30;                          // ROI homogenea r<=15mm = nucleo de medicao
+// rev AC: anel do PREPOL comeca APOS o clamp do hub upstream (z=-310..-336) -> gap magnetico
+// efetivo ~100mm ate a end cover (-250); custo em P_eff do gas <2% (meter_models prepol.gap_m=0.10)
+pp_z = -(spool_L/2 + 20 + pp_L/2);      // centro do anel prepol (upstream = -z antes de deitar)
 
 // ---- PILHA CONCENTRICA no anel (anel = (104-84)/2 = 10mm/lado; pilha ~8,5mm + folga) ----
 //   ordem do fluido p/ fora: liner Al2O3 | folga | RF coil | escudo RF | folga | gradiente | escudo grad | folga | bore
@@ -35,7 +48,7 @@ flange_OD = 210; flange_t = 44; bolt_pcd = 168; bolt_d = 24; n_bolts = 8;
 can_wall = 22; can_OD = mag_OD + 8 + 2*can_wall; can_L = mag_L + 40;   // can_OD=328 (cavidade mag_OD+8=284)
 
 // ---- FRAME / skid no leito marinho ----
-fr_L = spool_L + 140;     // comprimento X (rev G: postes livres das flanges/tampas)
+fr_L = spool_L + 140 + pp_ext;   // rev AC: +pp_ext p/ o PREPOL upstream (-X); +X inalterado (shift fx)
 fr_W = 1000;              // largura Y (rev G): corredor ROV NAO corta mais a viga superior (integridade)
 fr_H = 520;               // altura (Z) do mudmat ao topo
 beam = 50;                // secao das vigas horizontais
@@ -114,6 +127,31 @@ module canister_z() {
 module magnet_z() { difference() { cylinder(h=mag_L, d=mag_OD, center=true); cylinder(h=mag_L+2, d=mag_bore, center=true);} }
 module roi_z()    { difference() { cylinder(h=mag_L, d=roi_ID+4, center=true); cylinder(h=mag_L+2, d=roi_ID, center=true);} }
 
+// ----- PREPOL (rev AC): spool nao-magnetico + anel N52 potted + casca + hub upstream -----
+module prepol_z() {
+    ps0 = -spool_L/2;                       // encaixa no hub/clamp -z existente (field joint)
+    ps1 = pp_z - pp_L/2 - 90;               // extremo upstream (novo hub)
+    // spool de pressao NAO-magnetico (duplex/Inconel — SEM liner ceramico: nao ha RF aqui)
+    color("lightsteelblue") translate([0,0,(ps0+ps1)/2]) difference() {
+        cylinder(h=ps0-ps1, d=pp_ID-4, center=true);
+        cylinder(h=ps0-ps1+2, d=flow_ID, center=true);
+    }
+    // anel Halbach dipolo N52 (potted em PU) + casca pressure-tolerant (nao e' vaso 1-atm)
+    color([1,0.72,0.25]) translate([0,0,pp_z]) tube_z(pp_ID, pp_OD, pp_L);
+    color("slategray")   translate([0,0,pp_z]) tube_z(pp_OD, pp_OD+2*pp_shell, pp_L+24);
+    // HUB compacto + CLAMP no extremo upstream (mesmo padrao API 17D do spool principal)
+    translate([0,0,ps1+20]) {
+        cylinder(h=40, d1=110, d2=pp_ID-4+26, center=true);
+        color("darkslategray") difference() {
+            cylinder(h=52, d=176, center=true);
+            cylinder(h=56, d=136, center=true);
+            cube([220, 14, 60], center=true);
+        }
+        color("orangered") translate([0, 96, 0]) rotate([-90,0,0]) difference() {
+            cylinder(h=26, d=36); translate([0,0,8]) cube([16,16,24], center=true); }
+    }
+}
+
 // ----- PILHA CONCENTRICA: RF + escudos fendidos + gradiente -----
 module tube_z(d_in,d_out,L) difference(){ cylinder(h=L,d=d_out,center=true); cylinder(h=L+2,d=d_in,center=true); }
 module rf_coil_z()   tube_z(rf_in, rf_out, coil_L);
@@ -135,6 +173,7 @@ module flow_module() {           // DEITADO: eixo de fluxo ao longo de X
         color([0.85,0.55,0.25])     rf_coil_z();       // RF (cobre), a~43,5mm
         color("mediumpurple")       grad_coil_z();      // gradiente (entre coil e escudo)
         color("orange")             faraday_z();        // ESCUDO FARADAY = housing externo, 32 fendas axiais ||B1 (b/a~1,16)
+        prepol_z();                                     // rev AC: PREPOL 0,704T x 0,5m a MONTANTE (-X)
     }
 }
 
@@ -142,8 +181,8 @@ module flow_module() {           // DEITADO: eixo de fluxo ao longo de X
 module plate() color("slategray") {
     y1 = elec_y + dock_OD/2 + 10;        // cobre a docking base da eletronica (+Y) — FIXA
     y0 = dummy_y - dock_OD/2 - 10;       // rev AB: estende -Y ate cobrir a base do dummy (afastada do magneto)
-    translate([0, (y0+y1)/2, plate_top - plate_t/2])
-        cube([spool_L, y1-y0, plate_t], center=true);
+    translate([fx, (y0+y1)/2, plate_top - plate_t/2])          // rev AC: estendido p/ o prepol (-X)
+        cube([spool_L + pp_ext, y1-y0, plate_t], center=true);
 }
 
 // ----- berços (saddles) que sobem do plate e cradlam o magneto -----
@@ -155,6 +194,43 @@ module saddles() color("darkkhaki")
             translate([0,0, plate_top]) cylinder(h=-plate_top, d=sup_D);    // pedestal do plate (z=plate_top) ao eixo do magneto (z=0)
             rotate([0,90,0]) cylinder(h=sup_D+10, d=can_OD+1, center=true); // cradle = carcaça do magneto (cilindro invertido corta o topo)
         }
+// rev AC/AD: berços do PREPOL — 2 pedestais (centro do anel + extremo upstream) + CINTAS
+// + batente axial. rev AD (feedback Marcelo): o clamp API 17D NAO e' caminho de carga.
+pp_sad_x = [pp_z, pp_z - pp_L*0.42];        // pedestais: centro do anel + perto do hub upstream
+module prepol_saddle() color("darkkhaki")
+    for (px = pp_sad_x) translate([px, 0, 0]) difference() {
+        translate([0,0, plate_top]) cylinder(h=-plate_top, d=120);
+        rotate([0,90,0]) cylinder(h=130, d=pp_OD+2*pp_shell+1, center=true);
+    }
+// CINTAS do prepol (fixacao casca<->berco; parafusadas) + BATENTE axial (shear key no plate)
+module prepol_straps() color("saddlebrown") {
+    for (px = pp_sad_x) translate([px, 0, 0]) rotate([0,90,0]) difference() {
+        cylinder(h=36, d=pp_OD+2*pp_shell+14, center=true);
+        cylinder(h=40, d=pp_OD+2*pp_shell+2,  center=true);
+        translate([(pp_OD+2*pp_shell)/2,0,0]) cube([pp_OD, pp_OD+20, 46], center=true); // so arco superior
+    }
+    // batente axial (shear key): bloco soldado ao plate encostado na face -x da cinta central
+    translate([pp_z - 24, 0, plate_top + 20]) cube([12, 100, 40], center=true);
+}
+// rev AD: 4 STRUTS estruturais casca-prepol <-> carcaça do magneto (corpo rigido; reagem os
+// 251 N axiais + momento do trecho em balanço; DEFINEM o gap — o clamp de -310 vira junta
+// interna de oficina). Colar no extremo +x da casca (r~90) -> pads na end cover -X (r~110).
+module prepol_struts() {
+    x0 = pp_z + pp_L/2 + 12;          // face +x da casca do prepol
+    x1 = -(can_L/2 + 60);             // face -x da end cover do magneto
+    color("darkkhaki") translate([x0, 0, 0]) rotate([0,90,0])
+        difference() { cylinder(h=16, d=pp_OD+2*pp_shell+26, center=true);
+                       cylinder(h=20, d=pp_OD+2*pp_shell+1,  center=true); }   // COLAR no prepol
+    for (i=[0:3]) {
+        a = 45 + i*90;                 // 45/135/225/315 (livres da sela e do raceway)
+        color("darkkhaki") hull() {
+            translate([x0, cos(a)*95,  sin(a)*95])  rotate([0,90,0]) cylinder(h=8,  d=24, center=true);
+            translate([x1, cos(a)*115, sin(a)*115]) rotate([0,90,0]) cylinder(h=8,  d=24, center=true);
+        }
+        color("gold") translate([x1-6, cos(a)*115, sin(a)*115]) rotate([0,90,0])
+            cylinder(h=12, d=34, center=true);     // pad aparafusado na end cover (M12 x4, repr.)
+    }
+}
 
 // ----- frame / skid no leito marinho -----
 module frame() color("dimgray") {
@@ -224,7 +300,7 @@ module connections() {
             cube([100, yb1-yb0, chase_top-plate_top], center=true);
         rotate([0,90,0]) cylinder(h=130, d=can_OD+0.5, center=true);   // SADDLE = OD da carcaça do magneto (contorno colado)
     }
-    color("navy")      translate([0, elec_y, plate_top - 20]) rotate([0,90,0]) cylinder(h=fr_L*0.8, d=22, center=true); // flying lead -> SCM/topside (sai da docking base)
+    color("navy")      translate([fx, elec_y, plate_top - 20]) rotate([0,90,0]) cylinder(h=fr_L*0.8, d=22, center=true); // flying lead -> SCM/topside (sai da docking base; rev AC: centrado no frame)
 }
 
 // ----- PASSAGENS DE CABO (norma): penetradores FILTRADOS 360° (canister<->magneto) + wet-mate ROV-mate (umbilical->docking) -----
@@ -252,7 +328,7 @@ module cable_passages() {
     //     Interfaces normatizadas: wet-mates c/ FUNIL-GUIA (§12.15/MQC), bucket torque = rotary
     //     docking §12.9 (latch do canister), HOT STAB TIPO A §12.10 (69 MPa) c/ tampa anti-detritos,
     //     grab bar §4.3.1 + moldura de PROTEÇÃO contra impacto do ROV.
-    mx = fr_L/2 - post/2 - 170;                  // mastro na viga do topo, ao lado do pilar +X/+Y
+    mx = fx + fr_L/2 - post/2 - 170;             // mastro na viga do topo, ao lado do pilar +X/+Y (rev AC: frame shiftado fx)
     my = fr_Yp - post/2;
     mtop = 560;                                  // mastro CURTO (rev N): painel a ~0,75 m do leito (desvio justificado)
     // MASTRO SHS 60x5 (rev O): só vê carga de ROV (~2 kN grabber/impacto -> sigma ~32 MPa << 237);
@@ -420,13 +496,16 @@ module dummy_stab() translate([0, dummy_y, dock_top + explode_d]) {
 module part(g) { if ((foco == "tudo" || foco == g) && !(sem_estrutura && g == "frame")) children(); }
 
 module assembly_all() {
-    part("modulo_fluxo") flow_module();    // magneto+spool+pilha(RF/escudo/gradiente) DEITADO (horizontal)
-    part("frame") plate();          // PLATE de base abaixo do magneto
+    part("modulo_fluxo") flow_module();    // magneto+spool+pilha(RF/escudo/gradiente)+PREPOL (rev AC) DEITADO
+    part("frame") plate();          // PLATE de base abaixo do magneto (estendido p/ prepol)
     part("berco") saddles();        // berços do magneto sobre o plate
+    part("berco") prepol_saddle();  // rev AC/AD: 2 berços do prepol
+    part("berco") prepol_straps();  // rev AD: cintas + batente axial (251 N)
+    part("berco") prepol_struts();  // rev AD: struts casca<->carcaça (corpo rígido; fixa o gap)
     // JANELA ROV (rev F): corredor VERTICAL LIVRE p/ descida do canister (guia->pins->wet-mate);
     // recorte Ø dock_OD+60 só ACIMA do dock (mudmat intacto); reforço = mão-francesa (doc).
     part("frame") difference() {
-        frame();      // skid no leito marinho (mudmat+postes SHS120+vigas+anodos)
+        translate([fx, 0, 0]) frame();   // skid (rev AC: shift fx — cresceu p/ -X c/ o prepol)
         translate([0, elec_y, -150]) cylinder(h=1200, d=dock_OD+60);
     }
     part("eletronica") elec_canister();  // eletronica EM PÉ, AO LADO do magneto, conexao SO pela base (recuperavel ROV)
@@ -442,9 +521,9 @@ module assembly_all() {
     part("berco") saddle_straps();  // cintas de fixação carcaça<->berços
     part("dummy") dummy_dock();     // base do dummy (espelho da docking base, lado -Y do magneto)
     part("dummy") dummy_stab();     // DUMMY STAB (estaciona ACASALADO na base do dummy — prática Teledyne ODI)
-    part("frame") marking_plate();  // placa de marcação API 6A / RP 17S §5.11
+    part("frame") translate([fx,0,0]) marking_plate();  // placa de marcação API 6A / RP 17S §5.11
     part("berco") weld_beads();     // cordões saddle<->carcaça (raceway SOLDADO ao magneto)
-    part("frame") lift_padeyes();   // 4 padeyes de içamento (DNV-ST-E273; frame-lift)
+    part("frame") translate([fx,0,0]) lift_padeyes();   // 4 padeyes de içamento (DNV-ST-E273; frame-lift)
 }
 
 if (corte)
