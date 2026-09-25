@@ -10,6 +10,7 @@
 // ============================================================================
 
 // ---- magneto (escolhido DN65 nz9: 3 cam x 17 slices, GA 0,704T / FEM 0,725T, bore 104mm) ----
+N_SWEEP = 12;   // amostras do sweep que substitui hull() (importCSG do FreeCAD nao suporta hull)
 mag_OD = 276; mag_L = 340; mag_bore = 104;     // nz=9 -> 17 slices -> mag_L 340; bore 104
 
 // ---- PREPOL (rev AC 2026-07-09): dipolo Halbach 0,704T x 0,5m SEM homogeneidade, A MONTANTE ----
@@ -223,10 +224,15 @@ module prepol_struts() {
                        cylinder(h=20, d=pp_OD+2*pp_shell+1,  center=true); }   // COLAR no prepol
     for (i=[0:3]) {
         a = 45 + i*90;                 // 45/135/225/315 (livres da sela e do raceway)
-        color("darkkhaki") hull() {
-            translate([x0, cos(a)*95,  sin(a)*95])  rotate([0,90,0]) cylinder(h=8,  d=24, center=true);
-            translate([x1, cos(a)*115, sin(a)*115]) rotate([0,90,0]) cylinder(h=8,  d=24, center=true);
-        }
+        // rev AE (21/09/2026): era hull() dos 2 cilindros extremos. O importCSG do FreeCAD
+        // NAO suporta hull() -> o recompute falhava e o STEP saia vazio (o depositado em
+        // 09/jul era, por isso, a geometria de 02/jul). Trocado por amostragem do caminho:
+        // N cilindros interpolados entre os extremos. Forma/volume equivalentes.
+        color("darkkhaki") for (t = [0 : 1/N_SWEEP : 1])
+            translate([x0 + (x1-x0)*t,
+                       cos(a)*(95 + 20*t),
+                       sin(a)*(95 + 20*t)]) rotate([0,90,0])
+                cylinder(h=8, d=24, center=true);
         color("gold") translate([x1-6, cos(a)*115, sin(a)*115]) rotate([0,90,0])
             cylinder(h=12, d=34, center=true);     // pad aparafusado na end cover (M12 x4, repr.)
     }
@@ -389,8 +395,14 @@ module sensing_coil_g() {
             }
         color("aqua") rotate([0,90,0]) cylinder(h=sens_gap+sens_tube, d=sens_tube, center=true); // crossover
         // BLOCO DE POTTING PU (rev Q): encapsula a figura-8 (sólido, sem vazios; arestas raiadas)
-        color([0.15,0.15,0.18,0.55]) hull() for (sx=[-1,1]) translate([sx*(sens_D/2+sens_gap/2),0,0])
-            cylinder(h=sens_tube+14, d=sens_D+sens_tube+18, center=true);
+        // rev AE (21/09/2026): era hull() de 2 cilindros z iguais em x=+-dx. Para esse caso o
+        // hull e EXATAMENTE 2 cilindros + 1 cuboide ligando-os -> substituicao sem perda.
+        // (motivo: importCSG do FreeCAD nao suporta hull(); ver nota nos struts)
+        color([0.15,0.15,0.18,0.55]) {
+            for (sx=[-1,1]) translate([sx*(sens_D/2+sens_gap/2),0,0])
+                cylinder(h=sens_tube+14, d=sens_D+sens_tube+18, center=true);
+            cube([sens_D+sens_gap, sens_D+sens_tube+18, sens_tube+14], center=true);
+        }
         // PEDESTAL PEEK (rev Q; dielétrico, não absorve água) parafusado ao plate
         color("tan") translate([0, 0, (plate_top - sens_zp)/2])
             cylinder(h=sens_zp - plate_top, d=30, center=true);
