@@ -1,0 +1,730 @@
+{
+ "_comment": "ga_secao n750_b104_L5 (17/11/2026): objetivo = p-p/RMS na SEÇÃO r ≤ 32.5 mm × ±100 mm, cubóide exato, sem shim. B0/Br = 0.5642. Ver industrial-production/engenharia/ga_secao.py.",
+ "magnets": [
+  {
+   "_grade": "N48H (geometria vale p/ qualquer grade)",
+   "dimension": "20.0",
+   "shape": "cube",
+   "BR": "1.34",
+   "mur": "1.05"
+  },
+  {
+   "_grade": "N48H (geometria vale p/ qualquer grade)",
+   "dimension": "20.0",
+   "shape": "cube",
+   "BR": "1.34",
+   "mur": "1.05"
+  },
+  {
+   "_grade": "N48H (geometria vale p/ qualquer grade)",
+   "dimension": "20.0",
+   "shape": "cube",
+   "BR": "1.34",
+   "mur": "1.05"
+  },
+  {
+   "_grade": "N48H (geometria vale p/ qualquer grade)",
+   "dimension": "20.0",
+   "shape": "cube",
+   "BR": "1.34",
+   "mur": "1.05"
+  },
+  {
+   "_grade": "N48H (geometria vale p/ qualquer grade)",
+   "dimension": "20.0",
+   "shape": "cube",
+   "BR": "1.34",
+   "mur": "1.05"
+  }
+ ],
+ "defaultMagnetType": 0,
+ "rings": [
+  {
+   "id": 0,
+   "radius": 69.0,
+   "numMagnets": 13,
+   "magnetType": 0
+  },
+  {
+   "id": 1,
+   "radius": 91.4,
+   "numMagnets": 13,
+   "magnetType": 1
+  },
+  {
+   "id": 2,
+   "radius": 117.0,
+   "numMagnets": 23,
+   "magnetType": 2
+  },
+  {
+   "id": 3,
+   "radius": 139.4,
+   "numMagnets": 32,
+   "magnetType": 3
+  },
+  {
+   "id": 4,
+   "radius": 161.8,
+   "numMagnets": 37,
+   "magnetType": 4
+  },
+  {
+   "id": 5,
+   "radius": 69.0,
+   "numMagnets": 13,
+   "magnetType": 0
+  },
+  {
+   "id": 6,
+   "radius": 91.4,
+   "numMagnets": 18,
+   "magnetType": 1
+  },
+  {
+   "id": 7,
+   "radius": 117.0,
+   "numMagnets": 27,
+   "magnetType": 2
+  },
+  {
+   "id": 8,
+   "radius": 139.4,
+   "numMagnets": 25,
+   "magnetType": 3
+  },
+  {
+   "id": 9,
+   "radius": 161.8,
+   "numMagnets": 28,
+   "magnetType": 4
+  },
+  {
+   "id": 10,
+   "radius": 69.0,
+   "numMagnets": 12,
+   "magnetType": 0
+  },
+  {
+   "id": 11,
+   "radius": 91.4,
+   "numMagnets": 18,
+   "magnetType": 1
+  },
+  {
+   "id": 12,
+   "radius": 117.0,
+   "numMagnets": 24,
+   "magnetType": 2
+  },
+  {
+   "id": 13,
+   "radius": 139.4,
+   "numMagnets": 30,
+   "magnetType": 3
+  },
+  {
+   "id": 14,
+   "radius": 161.8,
+   "numMagnets": 25,
+   "magnetType": 4
+  },
+  {
+   "id": 15,
+   "radius": 69.0,
+   "numMagnets": 14,
+   "magnetType": 0
+  },
+  {
+   "id": 16,
+   "radius": 91.4,
+   "numMagnets": 16,
+   "magnetType": 1
+  },
+  {
+   "id": 17,
+   "radius": 117.0,
+   "numMagnets": 20,
+   "magnetType": 2
+  },
+  {
+   "id": 18,
+   "radius": 139.4,
+   "numMagnets": 20,
+   "magnetType": 3
+  },
+  {
+   "id": 19,
+   "radius": 161.8,
+   "numMagnets": 24,
+   "magnetType": 4
+  },
+  {
+   "id": 20,
+   "radius": 69.0,
+   "numMagnets": 12,
+   "magnetType": 0
+  },
+  {
+   "id": 21,
+   "radius": 91.4,
+   "numMagnets": 20,
+   "magnetType": 1
+  },
+  {
+   "id": 22,
+   "radius": 117.0,
+   "numMagnets": 20,
+   "magnetType": 2
+  },
+  {
+   "id": 23,
+   "radius": 139.4,
+   "numMagnets": 29,
+   "magnetType": 3
+  },
+  {
+   "id": 24,
+   "radius": 161.8,
+   "numMagnets": 33,
+   "magnetType": 4
+  },
+  {
+   "id": 25,
+   "radius": 69.0,
+   "numMagnets": 12,
+   "magnetType": 0
+  },
+  {
+   "id": 26,
+   "radius": 91.4,
+   "numMagnets": 19,
+   "magnetType": 1
+  },
+  {
+   "id": 27,
+   "radius": 117.0,
+   "numMagnets": 24,
+   "magnetType": 2
+  },
+  {
+   "id": 28,
+   "radius": 139.4,
+   "numMagnets": 23,
+   "magnetType": 3
+  },
+  {
+   "id": 29,
+   "radius": 161.8,
+   "numMagnets": 32,
+   "magnetType": 4
+  },
+  {
+   "id": 30,
+   "radius": 69.0,
+   "numMagnets": 15,
+   "magnetType": 0
+  },
+  {
+   "id": 31,
+   "radius": 91.4,
+   "numMagnets": 18,
+   "magnetType": 1
+  },
+  {
+   "id": 32,
+   "radius": 117.0,
+   "numMagnets": 27,
+   "magnetType": 2
+  },
+  {
+   "id": 33,
+   "radius": 139.4,
+   "numMagnets": 24,
+   "magnetType": 3
+  },
+  {
+   "id": 34,
+   "radius": 161.8,
+   "numMagnets": 29,
+   "magnetType": 4
+  },
+  {
+   "id": 35,
+   "radius": 69.0,
+   "numMagnets": 14,
+   "magnetType": 0
+  },
+  {
+   "id": 36,
+   "radius": 91.4,
+   "numMagnets": 20,
+   "magnetType": 1
+  },
+  {
+   "id": 37,
+   "radius": 117.0,
+   "numMagnets": 24,
+   "magnetType": 2
+  },
+  {
+   "id": 38,
+   "radius": 139.4,
+   "numMagnets": 26,
+   "magnetType": 3
+  },
+  {
+   "id": 39,
+   "radius": 161.8,
+   "numMagnets": 36,
+   "magnetType": 4
+  },
+  {
+   "id": 40,
+   "radius": 69.0,
+   "numMagnets": 15,
+   "magnetType": 0
+  },
+  {
+   "id": 41,
+   "radius": 91.4,
+   "numMagnets": 15,
+   "magnetType": 1
+  },
+  {
+   "id": 42,
+   "radius": 117.0,
+   "numMagnets": 20,
+   "magnetType": 2
+  },
+  {
+   "id": 43,
+   "radius": 139.4,
+   "numMagnets": 20,
+   "magnetType": 3
+  },
+  {
+   "id": 44,
+   "radius": 161.8,
+   "numMagnets": 29,
+   "magnetType": 4
+  },
+  {
+   "id": 45,
+   "radius": 69.0,
+   "numMagnets": 15,
+   "magnetType": 0
+  },
+  {
+   "id": 46,
+   "radius": 91.4,
+   "numMagnets": 15,
+   "magnetType": 1
+  },
+  {
+   "id": 47,
+   "radius": 117.0,
+   "numMagnets": 25,
+   "magnetType": 2
+  },
+  {
+   "id": 48,
+   "radius": 139.4,
+   "numMagnets": 24,
+   "magnetType": 3
+  },
+  {
+   "id": 49,
+   "radius": 161.8,
+   "numMagnets": 35,
+   "magnetType": 4
+  },
+  {
+   "id": 50,
+   "radius": 69.0,
+   "numMagnets": 14,
+   "magnetType": 0
+  },
+  {
+   "id": 51,
+   "radius": 91.4,
+   "numMagnets": 18,
+   "magnetType": 1
+  },
+  {
+   "id": 52,
+   "radius": 117.0,
+   "numMagnets": 20,
+   "magnetType": 2
+  },
+  {
+   "id": 53,
+   "radius": 139.4,
+   "numMagnets": 29,
+   "magnetType": 3
+  },
+  {
+   "id": 54,
+   "radius": 161.8,
+   "numMagnets": 34,
+   "magnetType": 4
+  },
+  {
+   "id": 55,
+   "radius": 69.0,
+   "numMagnets": 12,
+   "magnetType": 0
+  },
+  {
+   "id": 56,
+   "radius": 91.4,
+   "numMagnets": 17,
+   "magnetType": 1
+  },
+  {
+   "id": 57,
+   "radius": 117.0,
+   "numMagnets": 18,
+   "magnetType": 2
+  },
+  {
+   "id": 58,
+   "radius": 139.4,
+   "numMagnets": 25,
+   "magnetType": 3
+  },
+  {
+   "id": 59,
+   "radius": 161.8,
+   "numMagnets": 37,
+   "magnetType": 4
+  },
+  {
+   "id": 60,
+   "radius": 69.0,
+   "numMagnets": 12,
+   "magnetType": 0
+  },
+  {
+   "id": 61,
+   "radius": 91.4,
+   "numMagnets": 20,
+   "magnetType": 1
+  },
+  {
+   "id": 62,
+   "radius": 117.0,
+   "numMagnets": 18,
+   "magnetType": 2
+  },
+  {
+   "id": 63,
+   "radius": 139.4,
+   "numMagnets": 27,
+   "magnetType": 3
+  },
+  {
+   "id": 64,
+   "radius": 161.8,
+   "numMagnets": 35,
+   "magnetType": 4
+  }
+ ],
+ "mirrorSlices": true,
+ "shimTrayHeight": "14",
+ "shimTrayAngle": "25",
+ "shimTrayRadius": "90",
+ "standWidth": "200",
+ "standHeight": "150",
+ "numConnectionRods": 8,
+ "connectionRodsArcRadius": 100,
+ "connectionRodsDiameter": 5,
+ "slices": [
+  {
+   "position": "0",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 0
+    },
+    {
+     "id": 1
+    },
+    {
+     "id": 2
+    },
+    {
+     "id": 3
+    },
+    {
+     "id": 4
+    }
+   ]
+  },
+  {
+   "position": "20",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 5
+    },
+    {
+     "id": 6
+    },
+    {
+     "id": 7
+    },
+    {
+     "id": 8
+    },
+    {
+     "id": 9
+    }
+   ]
+  },
+  {
+   "position": "40",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 10
+    },
+    {
+     "id": 11
+    },
+    {
+     "id": 12
+    },
+    {
+     "id": 13
+    },
+    {
+     "id": 14
+    }
+   ]
+  },
+  {
+   "position": "60",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 15
+    },
+    {
+     "id": 16
+    },
+    {
+     "id": 17
+    },
+    {
+     "id": 18
+    },
+    {
+     "id": 19
+    }
+   ]
+  },
+  {
+   "position": "80",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 20
+    },
+    {
+     "id": 21
+    },
+    {
+     "id": 22
+    },
+    {
+     "id": 23
+    },
+    {
+     "id": 24
+    }
+   ]
+  },
+  {
+   "position": "100",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 25
+    },
+    {
+     "id": 26
+    },
+    {
+     "id": 27
+    },
+    {
+     "id": 28
+    },
+    {
+     "id": 29
+    }
+   ]
+  },
+  {
+   "position": "120",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 30
+    },
+    {
+     "id": 31
+    },
+    {
+     "id": 32
+    },
+    {
+     "id": 33
+    },
+    {
+     "id": 34
+    }
+   ]
+  },
+  {
+   "position": "140",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 35
+    },
+    {
+     "id": 36
+    },
+    {
+     "id": 37
+    },
+    {
+     "id": 38
+    },
+    {
+     "id": 39
+    }
+   ]
+  },
+  {
+   "position": "160",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 40
+    },
+    {
+     "id": 41
+    },
+    {
+     "id": 42
+    },
+    {
+     "id": 43
+    },
+    {
+     "id": 44
+    }
+   ]
+  },
+  {
+   "position": "180",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 45
+    },
+    {
+     "id": 46
+    },
+    {
+     "id": 47
+    },
+    {
+     "id": 48
+    },
+    {
+     "id": 49
+    }
+   ]
+  },
+  {
+   "position": "200",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 50
+    },
+    {
+     "id": 51
+    },
+    {
+     "id": 52
+    },
+    {
+     "id": 53
+    },
+    {
+     "id": 54
+    }
+   ]
+  },
+  {
+   "position": "220",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 55
+    },
+    {
+     "id": 56
+    },
+    {
+     "id": 57
+    },
+    {
+     "id": 58
+    },
+    {
+     "id": 59
+    }
+   ]
+  },
+  {
+   "position": "240",
+   "innerRadius": "52",
+   "outerRadius": "181",
+   "rings": [
+    {
+     "id": 60
+    },
+    {
+     "id": 61
+    },
+    {
+     "id": 62
+    },
+    {
+     "id": 63
+    },
+    {
+     "id": 64
+    }
+   ]
+  }
+ ]
+}

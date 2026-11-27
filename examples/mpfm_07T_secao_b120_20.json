@@ -1,0 +1,606 @@
+{
+ "_comment": "ga_secao b120_20 (17/11/2026): objetivo = p-p/RMS na SEÇÃO r ≤ 32.5 mm × ±100 mm, cubóide exato, sem shim. B0/Br = 0.4823. Ver industrial-production/engenharia/ga_secao.py.",
+ "magnets": [
+  {
+   "_grade": "N48H (geometria vale p/ qualquer grade)",
+   "dimension": "20.0",
+   "shape": "cube",
+   "BR": "1.34",
+   "mur": "1.05"
+  },
+  {
+   "_grade": "N48H (geometria vale p/ qualquer grade)",
+   "dimension": "20.0",
+   "shape": "cube",
+   "BR": "1.34",
+   "mur": "1.05"
+  },
+  {
+   "_grade": "N48H (geometria vale p/ qualquer grade)",
+   "dimension": "20.0",
+   "shape": "cube",
+   "BR": "1.34",
+   "mur": "1.05"
+  },
+  {
+   "_grade": "N48H (geometria vale p/ qualquer grade)",
+   "dimension": "20.0",
+   "shape": "cube",
+   "BR": "1.34",
+   "mur": "1.05"
+  }
+ ],
+ "defaultMagnetType": 0,
+ "rings": [
+  {
+   "id": 0,
+   "radius": 74.0,
+   "numMagnets": 12,
+   "magnetType": 0
+  },
+  {
+   "id": 1,
+   "radius": 96.4,
+   "numMagnets": 21,
+   "magnetType": 1
+  },
+  {
+   "id": 2,
+   "radius": 118.80000000000001,
+   "numMagnets": 25,
+   "magnetType": 2
+  },
+  {
+   "id": 3,
+   "radius": 142.0,
+   "numMagnets": 27,
+   "magnetType": 3
+  },
+  {
+   "id": 4,
+   "radius": 74.0,
+   "numMagnets": 13,
+   "magnetType": 0
+  },
+  {
+   "id": 5,
+   "radius": 96.4,
+   "numMagnets": 22,
+   "magnetType": 1
+  },
+  {
+   "id": 6,
+   "radius": 118.80000000000001,
+   "numMagnets": 25,
+   "magnetType": 2
+  },
+  {
+   "id": 7,
+   "radius": 142.0,
+   "numMagnets": 32,
+   "magnetType": 3
+  },
+  {
+   "id": 8,
+   "radius": 74.0,
+   "numMagnets": 13,
+   "magnetType": 0
+  },
+  {
+   "id": 9,
+   "radius": 96.4,
+   "numMagnets": 17,
+   "magnetType": 1
+  },
+  {
+   "id": 10,
+   "radius": 118.80000000000001,
+   "numMagnets": 25,
+   "magnetType": 2
+  },
+  {
+   "id": 11,
+   "radius": 142.0,
+   "numMagnets": 28,
+   "magnetType": 3
+  },
+  {
+   "id": 12,
+   "radius": 74.0,
+   "numMagnets": 15,
+   "magnetType": 0
+  },
+  {
+   "id": 13,
+   "radius": 96.4,
+   "numMagnets": 15,
+   "magnetType": 1
+  },
+  {
+   "id": 14,
+   "radius": 118.80000000000001,
+   "numMagnets": 21,
+   "magnetType": 2
+  },
+  {
+   "id": 15,
+   "radius": 142.0,
+   "numMagnets": 31,
+   "magnetType": 3
+  },
+  {
+   "id": 16,
+   "radius": 74.0,
+   "numMagnets": 13,
+   "magnetType": 0
+  },
+  {
+   "id": 17,
+   "radius": 96.4,
+   "numMagnets": 19,
+   "magnetType": 1
+  },
+  {
+   "id": 18,
+   "radius": 118.80000000000001,
+   "numMagnets": 26,
+   "magnetType": 2
+  },
+  {
+   "id": 19,
+   "radius": 142.0,
+   "numMagnets": 33,
+   "magnetType": 3
+  },
+  {
+   "id": 20,
+   "radius": 74.0,
+   "numMagnets": 14,
+   "magnetType": 0
+  },
+  {
+   "id": 21,
+   "radius": 96.4,
+   "numMagnets": 22,
+   "magnetType": 1
+  },
+  {
+   "id": 22,
+   "radius": 118.80000000000001,
+   "numMagnets": 27,
+   "magnetType": 2
+  },
+  {
+   "id": 23,
+   "radius": 142.0,
+   "numMagnets": 20,
+   "magnetType": 3
+  },
+  {
+   "id": 24,
+   "radius": 74.0,
+   "numMagnets": 12,
+   "magnetType": 0
+  },
+  {
+   "id": 25,
+   "radius": 96.4,
+   "numMagnets": 21,
+   "magnetType": 1
+  },
+  {
+   "id": 26,
+   "radius": 118.80000000000001,
+   "numMagnets": 22,
+   "magnetType": 2
+  },
+  {
+   "id": 27,
+   "radius": 142.0,
+   "numMagnets": 25,
+   "magnetType": 3
+  },
+  {
+   "id": 28,
+   "radius": 74.0,
+   "numMagnets": 17,
+   "magnetType": 0
+  },
+  {
+   "id": 29,
+   "radius": 96.4,
+   "numMagnets": 22,
+   "magnetType": 1
+  },
+  {
+   "id": 30,
+   "radius": 118.80000000000001,
+   "numMagnets": 27,
+   "magnetType": 2
+  },
+  {
+   "id": 31,
+   "radius": 142.0,
+   "numMagnets": 29,
+   "magnetType": 3
+  },
+  {
+   "id": 32,
+   "radius": 74.0,
+   "numMagnets": 16,
+   "magnetType": 0
+  },
+  {
+   "id": 33,
+   "radius": 96.4,
+   "numMagnets": 21,
+   "magnetType": 1
+  },
+  {
+   "id": 34,
+   "radius": 118.80000000000001,
+   "numMagnets": 23,
+   "magnetType": 2
+  },
+  {
+   "id": 35,
+   "radius": 142.0,
+   "numMagnets": 28,
+   "magnetType": 3
+  },
+  {
+   "id": 36,
+   "radius": 74.0,
+   "numMagnets": 17,
+   "magnetType": 0
+  },
+  {
+   "id": 37,
+   "radius": 96.4,
+   "numMagnets": 19,
+   "magnetType": 1
+  },
+  {
+   "id": 38,
+   "radius": 118.80000000000001,
+   "numMagnets": 24,
+   "magnetType": 2
+  },
+  {
+   "id": 39,
+   "radius": 142.0,
+   "numMagnets": 20,
+   "magnetType": 3
+  },
+  {
+   "id": 40,
+   "radius": 74.0,
+   "numMagnets": 13,
+   "magnetType": 0
+  },
+  {
+   "id": 41,
+   "radius": 96.4,
+   "numMagnets": 16,
+   "magnetType": 1
+  },
+  {
+   "id": 42,
+   "radius": 118.80000000000001,
+   "numMagnets": 25,
+   "magnetType": 2
+  },
+  {
+   "id": 43,
+   "radius": 142.0,
+   "numMagnets": 20,
+   "magnetType": 3
+  },
+  {
+   "id": 44,
+   "radius": 74.0,
+   "numMagnets": 13,
+   "magnetType": 0
+  },
+  {
+   "id": 45,
+   "radius": 96.4,
+   "numMagnets": 21,
+   "magnetType": 1
+  },
+  {
+   "id": 46,
+   "radius": 118.80000000000001,
+   "numMagnets": 20,
+   "magnetType": 2
+  },
+  {
+   "id": 47,
+   "radius": 142.0,
+   "numMagnets": 20,
+   "magnetType": 3
+  },
+  {
+   "id": 48,
+   "radius": 74.0,
+   "numMagnets": 15,
+   "magnetType": 0
+  },
+  {
+   "id": 49,
+   "radius": 96.4,
+   "numMagnets": 20,
+   "magnetType": 1
+  },
+  {
+   "id": 50,
+   "radius": 118.80000000000001,
+   "numMagnets": 21,
+   "magnetType": 2
+  },
+  {
+   "id": 51,
+   "radius": 142.0,
+   "numMagnets": 30,
+   "magnetType": 3
+  }
+ ],
+ "mirrorSlices": true,
+ "shimTrayHeight": "14",
+ "shimTrayAngle": "25",
+ "shimTrayRadius": "90",
+ "standWidth": "200",
+ "standHeight": "150",
+ "numConnectionRods": 8,
+ "connectionRodsArcRadius": 100,
+ "connectionRodsDiameter": 5,
+ "slices": [
+  {
+   "position": "0",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 0
+    },
+    {
+     "id": 1
+    },
+    {
+     "id": 2
+    },
+    {
+     "id": 3
+    }
+   ]
+  },
+  {
+   "position": "20",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 4
+    },
+    {
+     "id": 5
+    },
+    {
+     "id": 6
+    },
+    {
+     "id": 7
+    }
+   ]
+  },
+  {
+   "position": "40",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 8
+    },
+    {
+     "id": 9
+    },
+    {
+     "id": 10
+    },
+    {
+     "id": 11
+    }
+   ]
+  },
+  {
+   "position": "60",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 12
+    },
+    {
+     "id": 13
+    },
+    {
+     "id": 14
+    },
+    {
+     "id": 15
+    }
+   ]
+  },
+  {
+   "position": "80",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 16
+    },
+    {
+     "id": 17
+    },
+    {
+     "id": 18
+    },
+    {
+     "id": 19
+    }
+   ]
+  },
+  {
+   "position": "100",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 20
+    },
+    {
+     "id": 21
+    },
+    {
+     "id": 22
+    },
+    {
+     "id": 23
+    }
+   ]
+  },
+  {
+   "position": "120",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 24
+    },
+    {
+     "id": 25
+    },
+    {
+     "id": 26
+    },
+    {
+     "id": 27
+    }
+   ]
+  },
+  {
+   "position": "140",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 28
+    },
+    {
+     "id": 29
+    },
+    {
+     "id": 30
+    },
+    {
+     "id": 31
+    }
+   ]
+  },
+  {
+   "position": "160",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 32
+    },
+    {
+     "id": 33
+    },
+    {
+     "id": 34
+    },
+    {
+     "id": 35
+    }
+   ]
+  },
+  {
+   "position": "180",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 36
+    },
+    {
+     "id": 37
+    },
+    {
+     "id": 38
+    },
+    {
+     "id": 39
+    }
+   ]
+  },
+  {
+   "position": "200",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 40
+    },
+    {
+     "id": 41
+    },
+    {
+     "id": 42
+    },
+    {
+     "id": 43
+    }
+   ]
+  },
+  {
+   "position": "220",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 44
+    },
+    {
+     "id": 45
+    },
+    {
+     "id": 46
+    },
+    {
+     "id": 47
+    }
+   ]
+  },
+  {
+   "position": "240",
+   "innerRadius": "60",
+   "outerRadius": "162",
+   "rings": [
+    {
+     "id": 48
+    },
+    {
+     "id": 49
+    },
+    {
+     "id": 50
+    },
+    {
+     "id": 51
+    }
+   ]
+  }
+ ]
+}
